@@ -1,0 +1,31 @@
+PODSUMOWANIE ANALIZY - GT 2015
+
+Liczba obserwacji: 7384
+Liczba zmiennych w pliku: 11
+Liczba brakow danych: 0
+Liczba duplikatow: 0
+
+Zmienna celu:
+TEY - Turbine Energy Yield [MWH]
+
+Modele regresyjne:
+- regresja liniowa
+- drzewo regresyjne rpart
+- k-NN regresja, wybrane k = 3
+
+Najlepszy model wedlug RMSE na zbiorze testowym: regresja_liniowa
+Najlepsze cp dla drzewa: 1e-04
+
+Metryki regresji:
+              model      RMSE       MAE        R2  mean_error
+1  regresja_liniowa 0.6121532 0.4511165 0.9987041 -0.08477859
+2 drzewo_regresyjne 1.8671695 1.3276069 0.9877625  0.13315441
+3      knn_regresja 2.7112354 1.9107335 0.9744506 -0.33656962
+
+Najwazniejsze pliki wynikowe:
+- wyniki/tabele/statystyki_opisowe.csv
+- wyniki/tabele/regresja_metryki_test.csv
+- wyniki/tabele/regresja_predykcje_test.csv
+- wyniki/tabele/regresja_liniowa_wspolczynniki.csv
+- wyniki/tabele/regresja_drzewo_waznosc_zmiennych.csv
+- wyniki/wykresy/
