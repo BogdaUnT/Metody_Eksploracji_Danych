@@ -1,18 +1,12 @@
 # Projekt MMED 26L
-# Analiza eksploracyjna i modelowanie regresyjne danych turbiny gazowej z roku 2015
+#Analiza eksploracyjna i modelowanie regresyjne danych turbiny gazowej z roku 2015
 # Dane wejsciowe: gt_2015.csv
 
 set.seed(123)
 options(repos = c(CRAN = "https://cloud.r-project.org"))
 
-# -------------------------------------------------------------------------
 # 0. Pakiety i ustawienia
-# -------------------------------------------------------------------------
 
-# Celowo uzywam niewielu bibliotek:
-# - ggplot2: wykresy,
-# - rpart: drzewo regresyjne.
-# Pozostale operacje sa wykonane funkcjami bazowymi R.
 required_packages <- c("ggplot2", "rpart")
 
 for (pkg in required_packages) {
@@ -22,11 +16,11 @@ for (pkg in required_packages) {
 }
 
 if (!requireNamespace("ggplot2", quietly = TRUE)) {
-  stop("Brakuje pakietu ggplot2. Zainstaluj go poleceniem install.packages('ggplot2').")
+  stop("Brak pakietu ggplot2.  install.packages('ggplot2').")
 }
 
 if (!requireNamespace("rpart", quietly = TRUE)) {
-  stop("Brakuje pakietu rpart. Zainstaluj go poleceniem install.packages('rpart').")
+  stop("Brak pakietu rpart.  install.packages('rpart').")
 }
 
 ggplot2::theme_set(ggplot2::theme_minimal(base_size = 12))
@@ -105,9 +99,7 @@ blocked_folds <- function(n, k = 5) {
   cut(seq_len(n), breaks = k, labels = FALSE)
 }
 
-# -------------------------------------------------------------------------
 # 1. Wczytanie danych
-# -------------------------------------------------------------------------
 
 gt_raw <- utils::read.csv(data_path, stringsAsFactors = FALSE, check.names = FALSE)
 
@@ -156,9 +148,7 @@ data_dictionary <- data.frame(
 
 save_table(data_dictionary, "slownik_zmiennych.csv")
 
-# -------------------------------------------------------------------------
 # 2. Data Understanding - podstawowa charakterystyka
-# -------------------------------------------------------------------------
 
 basic_info <- data.frame(
   liczba_obserwacji = nrow(gt),
@@ -208,9 +198,7 @@ outlier_summary <- data.frame(
 outlier_summary$outlier_percent <- outlier_summary$outlier_count / nrow(gt) * 100
 save_table(outlier_summary, "obserwacje_odstajace_iqr.csv")
 
-# -------------------------------------------------------------------------
 # 3. EDA - wizualizacje
-# -------------------------------------------------------------------------
 
 gt_long <- utils::stack(gt[numeric_vars])
 names(gt_long) <- c("value", "variable")
@@ -328,9 +316,7 @@ emission_plot <- ggplot2::ggplot(gt, ggplot2::aes(x = NOX, y = CO, color = TEY))
 
 save_plot(emission_plot, "06_emisje_co_nox_tey.png", width = 9, height = 6)
 
-# -------------------------------------------------------------------------
 # 4. Data Preparation - podzial chronologiczny
-# -------------------------------------------------------------------------
 
 model_data <- gt[numeric_vars]
 model_data <- model_data[stats::complete.cases(model_data), ]
@@ -350,16 +336,13 @@ save_table(split_info, "podzial_trening_test.csv")
 
 predictor_names <- setdiff(numeric_vars, "TEY")
 
-# -------------------------------------------------------------------------
 # 5. Regresja - przewidywanie TEY
-# -------------------------------------------------------------------------
-
 # 5.1 Regresja liniowa
 lm_model <- stats::lm(TEY ~ ., data = train_data)
 lm_predictions <- stats::predict(lm_model, newdata = test_data)
 
 # 5.2 Drzewo regresyjne
-# Parametr cp dobieram prosta walidacja blokowa na zbiorze treningowym.
+# Parametr cp dorany prostą walidacją
 fold_ids <- blocked_folds(nrow(train_data), k = 5)
 cp_grid <- c(0.0001, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02)
 
@@ -398,7 +381,7 @@ tree_predictions <- stats::predict(tree_model, newdata = test_data)
 save_table(tree_cv_results, "regresja_drzewo_walidacja_cp.csv")
 
 # 5.3 k-NN regresja
-# k-NN wymaga skalowania, dlatego srednie i odchylenia licze tylko na zbiorze treningowym.
+# k-NN skalowany - srednie i odchylenia liczone na zbiorze treningowym.
 train_x <- as.matrix(train_data[predictor_names])
 test_x <- as.matrix(test_data[predictor_names])
 train_y <- train_data$TEY
@@ -554,9 +537,7 @@ qqnorm(stats::resid(lm_model), main = "Regresja liniowa: QQ-plot reszt")
 qqline(stats::resid(lm_model), col = "red", lwd = 2)
 dev.off()
 
-# -------------------------------------------------------------------------
 # 6. Zbiorcze podsumowanie wynikow do raportu
-# -------------------------------------------------------------------------
 
 summary_lines <- c(
   "PODSUMOWANIE ANALIZY - GT 2015",
